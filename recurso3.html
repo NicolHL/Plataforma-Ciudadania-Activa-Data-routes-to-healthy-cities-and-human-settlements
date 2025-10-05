@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Recurso 3 - Reporte Ambiental</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+<script src="js.js" defer></script> <!-- defer para que cargue después del HTML -->
+</head>
+<body>
+<div class="btn-container">
+  <a href="index.html"   justify-content: "center" class="btn-nav">🏠 Inicio</a>
+  <a href="recurso2.html"   justify-content: "center" class="btn-nav">⬅ Atrás</a>
+</div> 
+<header class="header">
+  <h1>🌎 Mapa de Validación Ambiental</h1>
+  <p>Datos satelitales (NASA) + Reportes ciudadanos = cción municipal</p>
+</header>
+
+<!-- Mapa -->
+<section id="map" style="height: 400px; margin: 20px; border-radius: 15px;"></section>
+
+<!-- Formulario -->
+ 
+<section class="formulario-reporte">
+  <h2>📝 Enviar reporte validado a la Alcaldía</h2>
+  <form id="reportForm">
+    <input type="text" id="nombre" placeholder="Tu nombre completo" required>
+    <input type="text" id="ubicacion" placeholder="Ubicación o zona" required>
+    <textarea id="mensaje" placeholder="Describe brevemente el problema ambiental..." required></textarea>
+    <button type="submit" class="btn-register">Enviar reporte</button>
+  </form>
+</section>
+
+<!-- Reportes pendientes -->
+<section class="reportes-pendientes">
+  <h2>📋 Reportes Pendientes</h2>
+  <div id="pendingReports"></div>
+</section>
+
+<script>
+  // Inicializar mapa Leaflet
+  const map = L.map('map').setView([-16.5, -68.15], 6);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18 }).addTo(map);
+
+  // Datos simulados de NASA
+  const nasaData = [
+    { lat: -16.45, lng: -68.12, tipo: "Calor superficial (LST)", valor: "34°C" },
+    { lat: -17.38, lng: -66.16, tipo: "Concentración de NO₂", valor: "Moderada" },
+    { lat: -14.83, lng: -64.90, tipo: "Índice de vegetación NDVI", valor: "0.78" }
+  ];
+
+  nasaData.forEach(d => {
+    const icon = L.divIcon({ className: 'custom-marker', html: '🛰️' });
+    L.marker([d.lat, d.lng], { icon }).addTo(map)
+      .bindPopup(`<b>${d.tipo}</b><br>Valor: ${d.valor}<br>Validado por NASA`);
+  });
+
+  // Guardar reportes
+  document.getElementById('reportForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const nombre = document.getElementById('nombre').value;
+    const ubicacion = document.getElementById('ubicacion').value;
+    const mensaje = document.getElementById('mensaje').value;
+    if (!nombre || !ubicacion || !mensaje) return alert('Completa todos los campos');
+
+    const reporte = { nombre, ubicacion, mensaje, fecha: new Date().toLocaleString(), lat: -16.5, lng: -68.15 };
+
+    let reportes = JSON.parse(localStorage.getItem('reportes') || '[]');
+    reportes.push(reporte);
+    localStorage.setItem('reportes', JSON.stringify(reportes));
+
+    L.marker([reporte.lat, reporte.lng]).addTo(map)
+      .bindPopup(`<strong>${reporte.nombre}</strong><br>${reporte.mensaje}`);
+
+    document.getElementById('reportForm').reset();
+    mostrarPendientes();
+  });
+
+  // Mostrar reportes pendientes
+  const pendingContainer = document.getElementById('pendingReports');
+  function mostrarPendientes() {
+    const reportes = JSON.parse(localStorage.getItem('reportes') || '[]');
+    pendingContainer.innerHTML = '';
+    reportes.forEach((r, i) => {
+      const div = document.createElement('div');
+      div.innerHTML = `
+        <strong>${r.nombre}</strong> (${r.fecha})<br>
+        <em>${r.mensaje}</em><br>
+        <button onclick="validar(${i})">✅ Validar y enviar</button>
+      `;
+      div.style.background = '#e6f4ea';
+      div.style.padding = '10px';
+      div.style.marginBottom = '8px';
+      div.style.borderRadius = '8px';
+      pendingContainer.appendChild(div);
+    });
+  }
+
+  function validar(index) {
+    let reportes = JSON.parse(localStorage.getItem('reportes') || '[]');
+    const enviado = reportes.splice(index, 1)[0];
+    let enviados = JSON.parse(localStorage.getItem('enviados') || '[]');
+    enviados.push(enviado);
+    localStorage.setItem('enviados', JSON.stringify(enviados));
+    localStorage.setItem('reportes', JSON.stringify(reportes));
+    alert('✅ Reporte enviado a la Alcaldía');
+    mostrarPendientes();
+  }
+
+
+  mostrarPendientes();
+
+
+</script>
+
+</body>
+</html>

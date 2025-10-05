@@ -1,0 +1,67 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Recurso 2 - Foro</title>
+<style>
+  body { font-family: 'Poppins', sans-serif; margin:0; background:#f3f8f5; }
+  .forum { max-width: 900px; margin: 20px auto; background:white; padding:20px; border-radius:12px; box-shadow:0 4px 15px rgba(0,0,0,0.1); }
+  h2 { margin-bottom: 15px; }
+  .post { background:#d8f3dc; padding:10px; margin-bottom:10px; border-radius:10px; }
+  .post-header { display:flex; justify-content:space-between; font-weight:bold; color:#1b4332; }
+  .category { display:inline-block; margin-top:5px; background:#74c69d; color:#fff; padding:2px 6px; border-radius:8px; font-size:0.8rem; }
+</style>
+</head>
+<body>
+<div class="btn-container">
+  <a href="index.html" class="btn-nav">🏠 Inicio</a>
+  <a href="recurso.html" class="btn-nav">⬅ Atrás</a>
+</div>
+
+<div class="forum">
+  <h2>🌱 Reportes </h2>
+  <div id="posts"></div>
+</div>
+
+
+<div class="nav">
+  <a href="index.html"   justify-content="center">🏠 Inicio</a>
+  <a href="recurso1.html" justify-content="center">📍 Mapa</a>
+</div>
+
+
+<script>
+  const postsContainer = document.getElementById('posts');
+
+  function renderPosts() {
+    const reports = JSON.parse(localStorage.getItem('reports') || '[]');
+    postsContainer.innerHTML = '';
+    reports.reverse().forEach(r => {
+      const div = document.createElement('div');
+      div.classList.add('post');
+      div.innerHTML = `
+        <div class="post-header">
+          <span>${r.author}</span>
+          <span>${new Date(r.date).toLocaleString()}</span>
+        </div>
+        <span class="category">${r.category}</span>
+        <p>${r.message}</p>
+      `;
+      postsContainer.appendChild(div);
+    });
+  }
+
+  renderPosts();
+
+  // Escucha cambios en localStorage (tiempo real)
+  window.addEventListener('storage', (e) => {
+    if (e.key === 'reports') renderPosts();
+  });
+
+  // Para refrescar en la misma pestaña cuando se publica
+  setInterval(renderPosts, 1000);
+</script>
+</body>
+</html>

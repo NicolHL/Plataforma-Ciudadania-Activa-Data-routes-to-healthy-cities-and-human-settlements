@@ -1,0 +1,91 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Recurso 1 - Mapa + Foro</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+<style>
+  body { font-family: 'Poppins', sans-serif; margin:0; background:#f3f8f5; }
+  #map { height: 500px; border-radius:12px; margin:20px auto; max-width: 900px; }
+  .forum { max-width: 900px; margin: 0 auto; background:white; padding:20px; border-radius:12px; box-shadow:0 4px 15px rgba(0,0,0,0.1); }
+  .forum input, .forum textarea, .forum select { width:100%; margin-bottom:10px; padding:10px; border-radius:8px; border:1px solid #ccc; }
+  .forum button { padding:10px; border:none; border-radius:8px; background:#28a745; color:white; cursor:pointer; margin-right:5px; }
+  .forum button:hover { background:#218838; }
+</style>
+</head>
+<body>
+
+<div class="nav">
+  <a href="index.html">🏠 Inicio</a>
+  <a href="recurso2.html">💬 Foro</a>
+</div>
+
+
+
+<div id="map"></div>
+
+<div class="forum">
+  <h2>🌱 Foro Ambiental</h2>
+  <input type="text" id="author" placeholder="Tu nombre">
+  <select id="category">
+    <option>🌳 Limpieza y reciclaje</option>
+    <option>💧 Agua y recursos</option>
+    <option>🌤️ Cambio climático</option>
+    <option>🐦 Flora y fauna</option>
+    <option>🏙️ Espacios públicos</option>
+  </select>
+  <textarea id="message" rows="3" placeholder="Describe tu observación o propuesta..."></textarea>
+  <button id="locateBtn">📍 Usar mi ubicación</button>
+  <button id="publishBtn">💬 Publicar reporte</button>
+</div>
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+<script>
+  const map = L.map('map').setView([-16.5, -68.15], 12);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+
+  let currentLat = null;
+  let currentLng = null;
+
+  document.getElementById('locateBtn').addEventListener('click', () => {
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(pos => {
+        currentLat = pos.coords.latitude;
+        currentLng = pos.coords.longitude;
+        map.setView([currentLat, currentLng], 15);
+        alert('📍 Ubicación detectada, ahora publica tu reporte');
+      }, () => alert('No se pudo obtener ubicación'));
+    } else alert('Geolocalización no disponible');
+  });
+
+  document.getElementById('publishBtn').addEventListener('click', () => {
+    const author = document.getElementById('author').value.trim();
+    const message = document.getElementById('message').value.trim();
+    const category = document.getElementById('category').value;
+
+    if (!author || !message) { alert('Completa nombre y mensaje'); return; }
+
+    const lat = currentLat || -16.5;
+    const lng = currentLng || -68.15;
+
+    const report = { author, message, category, lat, lng, date: new Date().toISOString() };
+
+    // Guardar en localStorage
+    const reports = JSON.parse(localStorage.getItem('reports') || '[]');
+    reports.push(report);
+    localStorage.setItem('reports', JSON.stringify(reports));
+
+    // Añadir marcador en el mapa
+    L.marker([lat, lng]).addTo(map).bindPopup(`<strong>${author}</strong><br>${category}<br>${message}`);
+
+    // Limpiar inputs
+    document.getElementById('author').value = '';
+    document.getElementById('message').value = '';
+    currentLat = null;
+    currentLng = null;
+  });
+</script>
+</body>
+</html>
